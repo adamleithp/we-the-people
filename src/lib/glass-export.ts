@@ -131,6 +131,22 @@ export async function renderToFile(
   }
 }
 
+/** A still logo: the finished title, every shard home, as one PNG. */
+export async function renderStill(scene: SceneOptions, style: FrameStyle, width: number, height: number): Promise<Blob> {
+  const renderer = new GlassRenderer(document.createElement('canvas'));
+  try {
+    const built = buildScene(scene, width, height);
+    renderer.setScene(built);
+    renderer.render(built.land, style, { exportFrame: true });
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    return new Blob([(await toPng(canvas, renderer.read())) as Uint8Array<ArrayBuffer>], { type: 'image/png' });
+  } finally {
+    renderer.dispose();
+  }
+}
+
 /** ProRes 4444: draw each frame and hand its alpha straight to the encoder. */
 async function renderMov(
   scene: SceneOptions,

@@ -30,7 +30,8 @@ import PostHog from '../components/posthog.astro';
         <h1 class="studio__title">Glass Studio</h1>
         <p class="studio__lede">
           Type a title, choose how it looks, press <strong>Render</strong>. The video downloads
-          to your computer — nothing is uploaded anywhere.
+          to your computer — nothing is uploaded anywhere. Untick <strong>Animated</strong> for a
+          still logo instead.
         </p>
       </header>
 
@@ -60,7 +61,12 @@ People</textarea>
           <span class="field__hint">Put each line of the title on its own line.</span>
         </label>
 
-        <fieldset class="field">
+        <label class="check check--lead">
+          <input type="checkbox" name="animated" checked />
+          <span>Animated <small>Untick for a still logo, saved as a PNG</small></span>
+        </label>
+
+        <fieldset class="field" data-anim>
           <legend class="field__label">Style</legend>
           <div class="seg">
             <label><input type="radio" name="variant" value="hero" checked /><span>Cinematic <small>~3 s</small></span></label>
@@ -93,7 +99,7 @@ People</textarea>
           </div>
         </fieldset>
 
-        <fieldset class="field">
+        <fieldset class="field" data-anim>
           <legend class="field__label">How the glass breaks</legend>
           <div class="row">
             <button type="button" class="btn btn--ghost" data-shuffle>⟳ Shuffle</button>
@@ -101,12 +107,32 @@ People</textarea>
           </div>
         </fieldset>
 
-        <label class="field">
+        <label class="field" data-anim>
           <span class="field__label">Hold the finished title for <output data-hold-out></output></span>
           <input type="range" name="hold" min="0.5" max="6" step="0.5" value="1.5" />
         </label>
 
-        <fieldset class="field">
+        <fieldset class="field" data-still hidden>
+          <legend class="field__label">What do you need?</legend>
+          <div class="cards">
+            <label class="card">
+              <input type="radio" name="still" value="transparent" checked />
+              <span>
+                <b>Transparent logo</b>
+                <small>.png with no background — place it over a photo, a slide or a poster.</small>
+              </span>
+            </label>
+            <label class="card">
+              <input type="radio" name="still" value="solid" />
+              <span>
+                <b>Logo on a background</b>
+                <small>.png on a solid colour — ready to post or use as a profile picture.</small>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field" data-anim>
           <legend class="field__label">What do you need?</legend>
           <div class="cards">
             <label class="card">
@@ -153,7 +179,7 @@ People</textarea>
               <label><input type="radio" name="quality" value="2160" /><span>4K <small>slower</small></span></label>
             </div>
           </fieldset>
-          <fieldset class="field">
+          <fieldset class="field" data-anim>
             <legend class="field__label">Frame rate</legend>
             <div class="seg">
               <label><input type="radio" name="fps" value="24" /><span>24</span></label>
@@ -163,7 +189,7 @@ People</textarea>
             </div>
             <span class="field__hint">Match your video project. Not sure? Leave it on 30.</span>
           </fieldset>
-          <label class="check">
+          <label class="check" data-anim>
             <input type="checkbox" name="blur" checked />
             <span>Motion blur on the flying glass</span>
           </label>
@@ -203,7 +229,9 @@ People</textarea>
       const colour = (name: string) => (val(name) === 'custom' ? val(`${name}Custom`) : val(name));
 
       function readState() {
+        const animated = (form.elements.namedItem('animated') as HTMLInputElement).checked;
         const format = val('format') as ExportFormat;
+        const solid = animated ? format === 'mp4' : val('still') === 'solid';
         const aspect = val('aspect');
         const short = Number(val('quality'));
         const long = Math.round((short * 16) / 9 / 2) * 2;
@@ -216,7 +244,8 @@ People</textarea>
           variant: val('variant') as IntroVariant,
           size: Number(val('size')) / 100,
           text: colour('text'),
-          bg: format === 'mp4' ? colour('bg') : null,
+          bg: solid ? colour('bg') : null,
+          animated,
           format,
           width,
           height,
@@ -254,7 +283,11 @@ People</textarea>
         state = readState();
         $<HTMLOutputElement>('[data-size-out]').value = `${Math.round(state.size * 100)}%`;
         $<HTMLOutputElement>('[data-hold-out]').value = `${state.hold} s`;
-        $<HTMLElement>('[data-bg-field]').hidden = state.format !== 'mp4';
+        $<HTMLElement>('[data-bg-field]').hidden = !state.bg;
+        form.querySelectorAll<HTMLElement>('[data-anim]').forEach((el) => (el.hidden = !state.animated));
+        $<HTMLElement>('[data-still]').hidden = state.animated;
+        $<HTMLElement>('[data-replay]').hidden = !state.animated;
+        $<HTMLElement>('[data-render]').textContent = state.animated ? 'Render & download' : 'Download logo';
         frameEl.classList.toggle('is-transparent', !state.bg);
         frameEl.style.aspectRatio = `${state.width} / ${state.height}`;
         // tall frames are capped by the viewport height, not the column width
@@ -270,15 +303,16 @@ People</textarea>
         scene = buildScene({ lines: state.lines, variant: state.variant, seed, fontFamily, size: state.size }, w, h);
         renderer.setScene(scene);
         const total = scene.land + state.hold;
-        $<HTMLElement>('[data-preview-note]').textContent =
-          `${total.toFixed(1)} s · ${state.width}×${state.height} · ${state.fps} fps`;
+        $<HTMLElement>('[data-preview-note]').textContent = state.animated
+          ? `${total.toFixed(1)} s · ${state.width}×${state.height} · ${state.fps} fps`
+          : `PNG · ${state.width}×${state.height}`;
         if (replay) started = performance.now();
       }
 
       function tick(now: number) {
         if (renderer && scene) {
           const loop = scene.land + state.hold + 0.8; // a beat of nothing before it replays
-          const t = ((now - started) / 1000) % loop;
+          const t = state.animated ? ((now - started) / 1000) % loop : scene.land; // still: every shard home
           renderer.render(Math.min(t, scene.land + state.hold), {
             text: hexToRgb(state.text),
             background: state.bg ? hexToRgb(state.bg) : null,
@@ -298,7 +332,7 @@ People</textarea>
           const radio = form.querySelector<HTMLInputElement>(`input[name="${name.replace('Custom', '')}"][value="custom"]`);
           if (radio) radio.checked = true;
         }
-        rebuild(['title', 'variant', 'aspect', 'size', 'hold'].includes(name));
+        rebuild(['title', 'variant', 'aspect', 'size', 'hold', 'animated'].includes(name));
       });
       new ResizeObserver(() => rebuild()).observe(frameEl);
       $('[data-replay]').addEventListener('click', () => (started = performance.now()));
@@ -328,8 +362,9 @@ People</textarea>
         const s = readState();
         const slug =
           s.lines.join(' ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'title';
-        const ext = s.format === 'zip' ? 'zip' : s.format;
-        const filename = `${slug}-${s.width}x${s.height}-${s.fps}fps${s.format === 'mp4' ? '' : '-transparent'}.${ext}`;
+        const filename = s.animated
+          ? `${slug}-${s.width}x${s.height}-${s.fps}fps${s.format === 'mp4' ? '' : '-transparent'}.${s.format}`
+          : `${slug}-logo-${s.width}x${s.height}${s.bg ? '' : '-transparent'}.png`;
 
         controller = new AbortController();
         renderBtn.disabled = true;
@@ -338,21 +373,26 @@ People</textarea>
         done.hidden = true;
         errorEl.hidden = true;
         bar.style.width = '0%';
-        window.posthog?.capture('studio_render_started', { format: s.format, width: s.width, height: s.height, fps: s.fps });
+        const format = s.animated ? s.format : 'png';
+        window.posthog?.capture('studio_render_started', { format, width: s.width, height: s.height, fps: s.fps });
         const t0 = performance.now();
         try {
           await fontReady;
-          const { renderToFile } = await import('../lib/glass-export');
-          const blob = await renderToFile(
-            { lines: s.lines, variant: s.variant, seed, fontFamily, size: s.size },
-            { text: hexToRgb(s.text), background: s.bg ? hexToRgb(s.bg) : null },
-            { width: s.width, height: s.height, fps: s.fps, hold: s.hold, blur: s.blur, format: s.format },
-            ({ phase, value }) => {
-              barText.textContent = phase;
-              bar.style.width = `${(value * 100).toFixed(1)}%`;
-            },
-            controller.signal,
-          );
+          const { renderToFile, renderStill } = await import('../lib/glass-export');
+          const sceneOpts = { lines: s.lines, variant: s.variant, seed, fontFamily, size: s.size };
+          const style = { text: hexToRgb(s.text), background: s.bg ? hexToRgb(s.bg) : null };
+          const blob = s.animated
+            ? await renderToFile(
+                sceneOpts,
+                style,
+                { width: s.width, height: s.height, fps: s.fps, hold: s.hold, blur: s.blur, format: s.format },
+                ({ phase, value }) => {
+                  barText.textContent = phase;
+                  bar.style.width = `${(value * 100).toFixed(1)}%`;
+                },
+                controller.signal,
+              )
+            : await renderStill(sceneOpts, style, s.width, s.height);
           if (lastUrl) URL.revokeObjectURL(lastUrl);
           lastUrl = URL.createObjectURL(blob);
           const a = $<HTMLAnchorElement>('[data-done-link]');
@@ -362,7 +402,7 @@ People</textarea>
           $('[data-done-name]').textContent = `${filename} (${(blob.size / 1e6).toFixed(1)} MB)`;
           done.hidden = false;
           window.posthog?.capture('studio_render_finished', {
-            format: s.format,
+            format,
             seconds: Math.round((performance.now() - t0) / 1000),
           });
         } catch (err) {
@@ -654,6 +694,23 @@ People</textarea>
     gap: 0.55rem;
     align-items: center;
     cursor: pointer;
+  }
+  .check--lead {
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    font-weight: 600;
+  }
+  .check--lead small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  /* .field and .check set display, which would beat the bare [hidden] attribute */
+  .studio [hidden] {
+    display: none !important;
   }
   .check input {
     accent-color: var(--color-wtp-dawn);
