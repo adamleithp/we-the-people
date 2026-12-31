@@ -10,6 +10,9 @@ import Scene from '../components/Scene.astro';
 import ReadProgress from '../components/ReadProgress.astro';
 // You's photo is the licensed iStock already used on the homepage (iStock-2221195931)
 import tea from '../assets/story/home-part-tea.jpg';
+// the documentary's own photos, either side of the prompt card (ADA-72)
+import teaInAction from '../assets/story/tea-01-in-action.jpg';
+import teaGroundRules from '../assets/story/tea-02-ground-rules.jpg';
 import community from '../assets/story/community-06-we-the-people-of.jpg';
 import council from '../assets/story/country-v2-01-council.jpg';
 import councilTalk from '../assets/story/country-v2-02-council-talk.jpg';
@@ -45,6 +48,13 @@ const LEVELS = [
   },
 ];
 
+// the two photos beside the prompt card; `sizes` follows `.game`'s breakpoints
+const GAME_PHOTO = {
+  widths: [480, 800, 1200],
+  sizes: '(min-width: 1280px) 20rem, (min-width: 640px) 45vw, 100vw',
+  format: 'webp',
+  quality: 74,
+} as const;
 ---
 
 <Layout title="Be Part of It — We The People" introLines={['Be Part', 'of It']}>
@@ -138,8 +148,10 @@ const LEVELS = [
         Where both sides are free to speak and be heard; where any perspective can be
         expressed. Of course, it’s going to take courage. It’s going to take backbone.
       </p>
-      <p>Even more so, because the topic for this tea is one of the most difficult we face:</p>
-      <p class="pull">What do you think about immigration and how this country might approach it?</p>
+      <p>
+        Even more so, because the topic for this tea is one of the most difficult we face:
+        immigration.
+      </p>
 
       <h2>The Plan</h2>
       <p>Here’s how we suggest you go about it:</p>
@@ -158,37 +170,50 @@ const LEVELS = [
         </p>
       </section>
 
-      <!-- the middle is the game itself: the rules as a card you could hold -->
-      <section class="game-card" aria-labelledby="stage-dialogue">
-        <header class="game-card__head">
-          <p class="stage__when">The Middle</p>
-          <h3 id="stage-dialogue">Dialogue</h3>
-          <p class="game-card__meta">
-            <span>2 people</span><span>3 rounds or more</span><span>90 seconds each</span>
-          </p>
-        </header>
-        <p>It’s simple: each person has at least 3 rounds of 90 seconds each to speak.</p>
-        <ol class="game-card__rules">
-          <li>When one person speaks, the other must listen. No interruptions.</li>
-          <li>
-            When it’s your turn to speak, you give your honest and heartfelt point of view. No
-            sugar-coating.
-          </li>
-          <li>
-            When it’s your turn to listen, you really listen – rather than just thinking about
-            what you’re going to say next.
-          </li>
-          <li>
-            It’s best to use an alarm for timings so that you’re free to engage with the other
-            person, not your phone.
-          </li>
-        </ol>
-        <p class="game-card__golden">
-          <strong>The golden rule:</strong> treat the other person as you would want to be
-          treated. Obviously that means be sure to avoid insults.
-        </p>
-        <p class="game-card__go">And if you want to do more than 3 rounds, go for it!</p>
-      </section>
+      <!-- the middle is the game itself: the prompts as a card you could hold, with
+           the ground rules on the blackboard beside it -->
+      <div class="game">
+        <section class="game-card" aria-labelledby="stage-dialogue">
+          <header class="game-card__head">
+            <p class="stage__when">The Middle</p>
+            <h3 id="stage-dialogue">Dialogue</h3>
+            <p class="game-card__meta">
+              <span>2 people</span><span>3 rounds or more</span><span>90 seconds each</span>
+            </p>
+          </header>
+          <p>It’s simple: each person has at least 3 rounds of 90 seconds each to speak.</p>
+          <p>Each round is guided by a simple prompt:</p>
+          <ol class="game-card__prompts">
+            <li>What do you think about immigration and how this country might approach it?</li>
+            <li>
+              What in your own life has shaped how you feel about this? (It could be a moment
+              you’ve lived through, or what you fear or hope for the people you care about.)
+            </li>
+            <li>
+              Is there anything you wish the other person could see – or that you’ve left
+              unsaid?
+            </li>
+          </ol>
+        </section>
+        <figure class="game__photo game__photo--before">
+          <Image
+            src={teaInAction}
+            alt="Three people talking around a small table laid for tea, outdoors among autumn leaves"
+            {...GAME_PHOTO}
+          />
+        </figure>
+        <figure class="game__photo">
+          <Image
+            src={teaGroundRules}
+            alt="A blackboard of ground rules, handwritten: #AgreeOnTea. Speak honestly. Listen deeply. No interrupting. Look for the human. And the golden rule."
+            {...GAME_PHOTO}
+          />
+          <figcaption>
+            <strong>The golden rule:</strong> treat the other person as you would want to be
+            treated.
+          </figcaption>
+        </figure>
+      </div>
 
       <section class="stage" aria-labelledby="stage-reflect">
         <p class="stage__when">The End</p>
@@ -698,9 +723,61 @@ const LEVELS = [
     color: rgba(246, 244, 238, 0.6);
   }
 
-  /* Rules of the Game — paper card, ink type, like the back of a board game */
-  .game-card {
+  /* The prompt card and its two photographs: the card then the photos on a
+     phone, the photos paired under it on a tablet, one either side once there is
+     room beyond the column. */
+  .game {
+    display: grid;
+    gap: 2rem;
     margin: 3.4rem 0;
+  }
+  .game__photo {
+    margin: 0;
+  }
+  .game__photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.6rem;
+  }
+  .game__photo figcaption {
+    margin-top: 0.8rem;
+    font-size: var(--type-sm);
+    line-height: 1.5;
+  }
+  .game__photo strong {
+    color: var(--color-wtp-dawn);
+  }
+  @media (min-width: 640px) {
+    .game {
+      grid-template-columns: 1fr 1fr;
+    }
+    .game-card {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1280px) {
+    .game {
+      /* the card keeps the column's width; the photos take what is left */
+      grid-template-columns: minmax(0, 20rem) calc(70ch - 3rem) minmax(0, 20rem);
+      justify-content: center;
+      align-items: center;
+      margin-inline: calc(50% - 50vw);
+      padding-inline: 1.5rem;
+    }
+    .game > * {
+      grid-row: 1;
+    }
+    .game-card {
+      grid-column: 2;
+    }
+    .game__photo--before {
+      grid-column: 1;
+    }
+  }
+
+  /* paper card, ink type, like the back of a board game */
+  .game-card {
     padding: clamp(1.6rem, 5vw, 2.6rem);
     border-radius: 1.1rem;
     background: var(--color-wtp-paper);
@@ -727,23 +804,23 @@ const LEVELS = [
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
-  .game-card__rules {
+  .game-card__prompts {
     display: grid;
     gap: 0.8rem;
-    margin: 1.2rem 0;
+    margin: 1.2rem 0 0;
     padding: 0;
     list-style: none;
-    counter-reset: rule;
+    counter-reset: prompt;
   }
-  .game-card__rules li {
-    counter-increment: rule;
+  .game-card__prompts li {
+    counter-increment: prompt;
     display: grid;
     grid-template-columns: 2.2rem 1fr;
     gap: 0.6rem;
     margin: 0;
   }
-  .game-card__rules li::before {
-    content: counter(rule);
+  .game-card__prompts li::before {
+    content: counter(prompt);
     position: static;
     display: grid;
     place-items: center;
@@ -755,22 +832,6 @@ const LEVELS = [
     font-family: var(--font-wordmark);
     font-size: 1rem;
     line-height: 1;
-  }
-  .game-card__golden {
-    padding: 0.9rem 1.1rem;
-    border-radius: 0.6rem;
-    background: rgba(22, 48, 31, 0.08);
-  }
-  .game-card__golden strong {
-    color: var(--color-wtp-green);
-  }
-  .game-card__go {
-    margin: 1.2rem 0 0 !important;
-    font-family: var(--font-wordmark);
-    text-transform: uppercase;
-    font-size: var(--type-display-sm);
-    letter-spacing: 0.04em;
-    color: var(--color-wtp-green);
   }
 
   /* the plan's three stages: a small dawn label over the stage's name */
