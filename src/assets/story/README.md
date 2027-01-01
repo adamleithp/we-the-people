@@ -56,3 +56,12 @@ Chosen by the client in the Linear tickets and downloaded from their Google Driv
 | `country-v2-04-peoples-policy.jpg` | `1KUIN28…` | Our Country: The People's Policy (ADA-67) |
 
 The You panel and #AgreeOnTea use `home-part-tea.jpg` (iStock-2221195931, from the licensed pack): the ticket's copy of the same photo was a watermarked iStock preview. ADA-59's Other Ways photo (iStock-1202072057) and ADA-61's Your Community photo (iStock-2159254002) also came as watermarked previews, so they wait for licensed copies: Other Ways opens on a green band, and Your Community keeps `community-06-we-the-people-of.jpg`.
+
+## 30 Dec 2026 documentary photos (client's own, ADA-72)
+
+Attached to the Linear ticket, from the We The People YouTube series.
+
+| File | Source | Slot |
+|---|---|---|
+| `tea-01-in-action.jpg` | `Agree on Tea in action.jpg`, cropped to 1200px square to leave out the flags and crowd behind | #AgreeOnTea: beside the Dialogue card |
+| `tea-02-ground-rules.jpg` | `AGREE ON TEA Ground Rules.png`, 1801px | #AgreeOnTea: beside the Dialogue card, as the ground rules |
